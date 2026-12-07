@@ -6,6 +6,12 @@ function getAiServiceUrl() {
   return (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 }
 
+function getAiAxiosOptions(timeout) {
+  const baseUrl = getAiServiceUrl();
+  const isLocal = baseUrl.includes('127.0.0.1') || baseUrl.includes('localhost');
+  return isLocal ? { timeout, proxy: false } : { timeout };
+}
+
 async function readImageAsBase64(imageUrl) {
   if (!imageUrl) return null;
   const cleanRel = imageUrl.replace(/^\/+/, '');
@@ -16,7 +22,7 @@ async function readImageAsBase64(imageUrl) {
 
 async function checkAiHealth() {
   const url = `${getAiServiceUrl()}/health`;
-  const response = await axios.get(url, { timeout: 4000 });
+  const response = await axios.get(url, getAiAxiosOptions(4000));
   return response.data;
 }
 
@@ -28,7 +34,7 @@ async function generateImageEmbedding(imageUrl) {
   const response = await axios.post(
     url,
     { imageBase64 },
-    { timeout: 30000 }
+    getAiAxiosOptions(30000)
   );
   return response.data;
 }
@@ -77,15 +83,19 @@ async function matchItemWithCandidates({ sourceItem, sourceType, candidates, thr
 
   const url = `${getAiServiceUrl()}/match`;
   try {
-    const response = await axios.post(url, payload, { timeout: 60000 });
+    const response = await axios.post(url, payload, getAiAxiosOptions(60000));
     return response.data;
   } catch (err) {
+    const hasFastApiDetail = Boolean(err.response?.data?.detail);
     const aiErr = new Error(
       err.response?.data?.detail ||
         'AI image matching service is unavailable. Ensure the Python FastAPI CLIP service is running.'
     );
-    aiErr.statusCode = err.response?.status && err.response.status < 500 ? err.response.status : 503;
-    aiErr.isAiUnavailable = true;
+    aiErr.statusCode =
+      hasFastApiDetail && err.response?.status && err.response.status < 500
+        ? err.response.status
+        : 503;
+    aiErr.isAiUnavailable = !hasFastApiDetail;
     throw aiErr;
   }
 }

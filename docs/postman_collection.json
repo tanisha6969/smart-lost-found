@@ -1,0 +1,90 @@
+{
+  "info": {
+    "name": "Smart Lost and Found Management System API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/register",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Aarav Sharma\",\n  \"email\": \"aarav@campus.edu\",\n  \"password\": \"Student@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"aarav@campus.edu\",\n  \"password\": \"Student@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth - Current User",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Items - List Found Items (Filtered)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/items/found?search=ID&category=ID%20Card%20%2F%20Documents"
+      }
+    },
+    {
+      "name": "AI - Compare Item Images",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/matches/compare",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"itemId\": \"<LOST_ITEM_ID>\",\n  \"itemType\": \"lost\",\n  \"threshold\": 0.55\n}"
+        }
+      }
+    },
+    {
+      "name": "Claims - Submit Claim",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/claims",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"itemId\": \"<FOUND_ITEM_ID>\",\n  \"itemType\": \"found\",\n  \"proofOfOwnership\": \"Student ID card with department Computer Science.\",\n  \"contactInfo\": \"+91-9876543210\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin - Dashboard Stats",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/dashboard",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }]
+      }
+    }
+  ]
+}
