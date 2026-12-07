@@ -1,6 +1,7 @@
 require('dotenv').config();
 const app = require('./app');
 const { connectDatabase, disconnectDatabase } = require('./config/db');
+const { seedData } = require('./config/seed');
 
 const PORT = process.env.PORT || 5000;
 
@@ -8,6 +9,10 @@ async function startServer() {
   try {
     await connectDatabase();
     console.log('Connected to MongoDB successfully.');
+
+    if (process.env.USE_IN_MEMORY_DB === 'true' && process.env.SEED_ON_BOOT === 'true') {
+      await seedData();
+    }
 
     const server = app.listen(PORT, () => {
       console.log(`Backend REST API listening on http://localhost:${PORT}`);

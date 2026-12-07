@@ -69,9 +69,7 @@ function createSamplePng(filePath, [r1, g1, b1], [r2, g2, b2]) {
   fs.writeFileSync(filePath, pngBuffer);
 }
 
-async function seed() {
-  await connectDatabase();
-
+async function seedData() {
   await Promise.all([
     User.deleteMany({}),
     LostItem.deleteMany({}),
@@ -189,6 +187,11 @@ async function seed() {
   console.log('  User 1: aarav@campus.edu / Student@123');
   console.log('  User 2: priya@campus.edu / Student@123');
   console.log(`  Sample Lost ID: ${lostIdCard._id}, Sample Found ID: ${foundIdCard._id}`);
+}
+
+async function seed() {
+  await connectDatabase();
+  await seedData();
   await disconnectDatabase();
 }
 
@@ -201,5 +204,6 @@ if (require.main === module) {
 
 module.exports = {
   seed,
+  seedData,
   createSamplePng,
 };
