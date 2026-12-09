@@ -28,19 +28,30 @@ export default function AIMatchingPage() {
     let active = true;
     async function loadReportsAndRecentMatches() {
       setLoadingList(true);
+      setError('');
       try {
+        const currentUrlId = searchParams.get('itemId') || '';
+        const currentUrlType = searchParams.get('itemType') || '';
+        const shouldLoadItemMatches = currentUrlId && currentUrlType === itemType;
+
         const [itemsRes, matchesRes] = await Promise.all([
           api.get(`/items/${itemType}`),
-          initialId ? api.get(`/matches/${initialId}?itemType=${initialType}`) : api.get('/matches'),
+          shouldLoadItemMatches
+            ? api.get(`/matches/${currentUrlId}?itemType=${itemType}`)
+            : api.get('/matches'),
         ]);
         if (!active) return;
         const list = itemsRes.data?.data?.items || [];
         setAvailableItems(list);
-        if (!selectedItemId && list.length > 0) {
+        if (shouldLoadItemMatches) {
+          setSelectedItemId(currentUrlId);
+        } else if (list.length > 0) {
           setSelectedItemId(list[0]._id);
+        } else {
+          setSelectedItemId('');
         }
         setMatches(matchesRes.data?.data?.matches || []);
-        setSourceItem(matchesRes.data?.data?.sourceItem || null);
+        setSourceItem(shouldLoadItemMatches ? matchesRes.data?.data?.sourceItem || null : null);
         setAiStatus(matchesRes.data?.data?.aiService || null);
       } catch (err) {
         if (active) setError(extractErrorMessage(err, 'Failed to load AI matching data.'));
@@ -117,7 +128,11 @@ export default function AIMatchingPage() {
             <select
               value={itemType}
               onChange={(e) => {
-                setItemType(e.target.value);
+                const nextType = e.target.value;
+                setSearchParams({});
+                setSourceItem(null);
+                setError('');
+                setItemType(nextType);
                 setSelectedItemId('');
               }}
               className="input-field"

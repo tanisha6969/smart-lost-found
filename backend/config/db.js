@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const mongoose = require('mongoose');
 
 let memoryServer = null;
@@ -11,7 +13,20 @@ async function connectDatabase() {
 
   if (process.env.USE_IN_MEMORY_DB === 'true') {
     const { MongoMemoryServer } = require('mongodb-memory-server');
-    memoryServer = await MongoMemoryServer.create();
+    if (process.env.NODE_ENV === 'test') {
+      memoryServer = await MongoMemoryServer.create();
+    } else {
+      const dbPath = path.join(__dirname, '..', 'data', 'mongodb');
+      if (!fs.existsSync(dbPath)) {
+        fs.mkdirSync(dbPath, { recursive: true });
+      }
+      memoryServer = await MongoMemoryServer.create({
+        instance: {
+          dbPath,
+          storageEngine: 'wiredTiger',
+        },
+      });
+    }
     uri = memoryServer.getUri();
   }
 
