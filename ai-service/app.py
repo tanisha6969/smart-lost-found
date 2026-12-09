@@ -44,6 +44,18 @@ class MatchRequest(BaseModel):
     threshold: float = Field(default=0.55, ge=0.0, le=1.0)
 
 
+@app.get("/")
+def root() -> Dict:
+    return {
+        "status": "online",
+        "service": "Smart Lost and Found AI Matching Service",
+        "model": matcher.model_name,
+        "device": matcher.device,
+        "modelLoaded": matcher.model is not None,
+        "endpoints": ["/health", "/embed", "/match", "/docs"],
+    }
+
+
 @app.get("/health")
 def health() -> Dict:
     return {

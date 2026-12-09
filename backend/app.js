@@ -38,6 +38,28 @@ if (process.env.NODE_ENV !== 'test') {
 
 app.use('/uploads', express.static(UPLOAD_DIR));
 
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    service: 'Smart Lost and Found Backend REST API',
+    status: 'running',
+    health: '/api/health',
+    frontendUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+    endpoints: [
+      '/api/health',
+      '/api/stats/public',
+      '/api/auth/*',
+      '/api/users/*',
+      '/api/items/lost/*',
+      '/api/items/found/*',
+      '/api/matches/*',
+      '/api/claims/*',
+      '/api/admin/*',
+      '/api/notifications/*',
+    ],
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   res.status(200).json({
     success: true,
