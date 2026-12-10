@@ -119,21 +119,35 @@ Open `http://localhost:5173` in your browser.
 
 ## Running Automated Tests
 
-1. **Python AI Service Unit Tests (OpenCV + CLIP + FastAPI):**
+1. **Frontend-Only `localStorage` & Matching Tests:**
+   ```bash
+   node --test tests/automated/frontend-localstore.test.mjs
+   ```
+2. **Python AI Service Unit Tests (OpenCV + CLIP + FastAPI):**
    ```bash
    cd ai-service
    .\venv\Scripts\python.exe ..\tests\automated\test_ai_service.py
    ```
-2. **Backend REST API Integration Tests (12 Test Cases):**
+3. **Backend REST API Integration Tests (12 Test Cases):**
    ```bash
    cd backend
    npm test
    ```
-3. **Frontend Production Build Verification:**
+4. **Frontend Production Build Verification:**
    ```bash
    cd frontend
    npm run build
    ```
+
+---
+
+## Deploying Frontend-Only Demo on Vercel
+
+The `frontend/` app is configured to run completely standalone in the browser using `localStorage` (no MongoDB Atlas or Render backend required):
+
+1. Push this repository to GitHub.
+2. Import the repository in **Vercel** (either select the root `smart-lost-found/` with [vercel.json](vercel.json) or set **Root Directory** to `frontend` with [frontend/vercel.json](frontend/vercel.json)).
+3. Deploy — all React Router paths rewrite to `/index.html`, sample lost/found items are pre-seeded automatically, and newly submitted reports/claims/users persist in `localStorage`.
 
 ---
 

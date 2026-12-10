@@ -82,6 +82,32 @@ export default function LoginPage() {
           </button>
         </form>
 
+        <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50/60 p-3.5 text-xs">
+          <p className="font-semibold text-blue-900">Quick Demo Accounts (Frontend Mode)</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('aarav@campus.edu');
+                setPassword('Student@123');
+              }}
+              className="rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-semibold text-blue-700 hover:bg-blue-50"
+            >
+              Fill Student Demo
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('admin@campus.edu');
+                setPassword('Admin@123');
+              }}
+              className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 font-semibold text-indigo-700 hover:bg-indigo-50"
+            >
+              Fill Admin Demo
+            </button>
+          </div>
+        </div>
+
         <p className="mt-6 text-center text-sm text-slate-600">
           Need an account?{' '}
           <Link to="/register" className="font-semibold text-blue-600 hover:text-blue-700">

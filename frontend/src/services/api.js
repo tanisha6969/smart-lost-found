@@ -1,36 +1,11 @@
-import axios from 'axios';
+import { dispatchLocalRequest, resetDemoDb } from './localStore';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
-
-const api = axios.create({
-  baseURL: API_BASE_URL,
-  timeout: 30000,
-});
-
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('slf_token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      const currentPath = window.location.pathname;
-      if (currentPath !== '/login' && currentPath !== '/register') {
-        localStorage.removeItem('slf_token');
-        localStorage.removeItem('slf_user');
-      }
-    }
-    return Promise.reject(error);
-  }
-);
+const api = {
+  get: (url, config) => dispatchLocalRequest('GET', url, null, config),
+  post: (url, data, config) => dispatchLocalRequest('POST', url, data, config),
+  put: (url, data, config) => dispatchLocalRequest('PUT', url, data, config),
+  delete: (url, config) => dispatchLocalRequest('DELETE', url, null, config),
+};
 
 export const ITEM_CATEGORIES = [
   'ID Card / Documents',
@@ -46,7 +21,11 @@ export const ITEM_CATEGORIES = [
 
 export const getImageUrl = (imagePath) => {
   if (!imagePath) return '';
-  if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+  if (
+    imagePath.startsWith('http://') ||
+    imagePath.startsWith('https://') ||
+    imagePath.startsWith('data:')
+  ) {
     return imagePath;
   }
   return imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
@@ -61,4 +40,5 @@ export const extractErrorMessage = (err, fallback = 'Something went wrong. Pleas
   return fallback;
 };
 
+export { resetDemoDb };
 export default api;

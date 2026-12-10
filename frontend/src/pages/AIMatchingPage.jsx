@@ -13,7 +13,7 @@ export default function AIMatchingPage() {
 
   const [itemType, setItemType] = useState(initialType);
   const [selectedItemId, setSelectedItemId] = useState(initialId);
-  const [threshold, setThreshold] = useState(0.55);
+  const [threshold, setThreshold] = useState(0.4);
 
   const [availableItems, setAvailableItems] = useState([]);
   const [matches, setMatches] = useState([]);
@@ -100,9 +100,9 @@ export default function AIMatchingPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">AI Image Matching Results</h2>
+          <h2 className="text-2xl font-bold text-slate-900">Smart Item Matching Results</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Compares CLIP ViT-B/32 visual embeddings via cosine similarity combined with category, location, and description relevance.
+            Compares item name, category, description keywords, and location proximity to identify potential lost-and-found matches.
           </p>
         </div>
       </div>
@@ -111,9 +111,9 @@ export default function AIMatchingPage() {
       <div className="flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50/80 p-4 text-sm text-blue-900">
         <Info className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
         <div>
-          <p className="font-semibold">AI Match Suggestion Notice</p>
+          <p className="font-semibold">Match Suggestion Notice</p>
           <p className="mt-0.5 text-xs text-blue-800">
-            Similarity scores are calculated directly from CLIP image embeddings and item metadata. High visual similarity only suggests potential matches and does not prove ownership — all claims require proof and admin review.
+            Match percentages are calculated from item name, category, description, and location similarity. A &quot;Match Found&quot; result suggests a potential match and does not prove ownership — all claims require proof and admin review.
           </p>
         </div>
       </div>
@@ -180,8 +180,8 @@ export default function AIMatchingPage() {
           <div className="text-xs text-slate-500">
             {aiStatus?.model && (
               <span>
-                Model: <strong className="text-slate-700">{aiStatus.model}</strong> | Metric:{' '}
-                <strong className="text-slate-700">Cosine Similarity + Metadata Blend</strong>
+                Engine: <strong className="text-slate-700">{aiStatus.model}</strong> | Factors:{' '}
+                <strong className="text-slate-700">Name, Category, Description &amp; Location</strong>
               </span>
             )}
           </div>
@@ -196,7 +196,7 @@ export default function AIMatchingPage() {
             ) : (
               <Sparkles className="h-4 w-4" />
             )}
-            Run CLIP AI Comparison
+            Run Smart Match Comparison
           </button>
         </div>
       </div>
@@ -234,7 +234,7 @@ export default function AIMatchingPage() {
         <EmptyState
           icon={AlertTriangle}
           title="No matches found above the current threshold"
-          description="Select an item and click 'Run CLIP AI Comparison' or lower the similarity threshold to inspect candidate matches."
+          description="Select an item and click 'Run Smart Match Comparison' or lower the similarity threshold to inspect candidate matches."
         />
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
@@ -259,11 +259,11 @@ export default function AIMatchingPage() {
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
+                          <StatusBadge status={match.matchStatus || 'Match Found'} />
                           <StatusBadge status={candidateType} />
-                          <StatusBadge status={candidate.status} />
                         </div>
                         <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
-                          {combinedPct}% Match Score
+                          {combinedPct}% Match
                         </span>
                       </div>
 
@@ -274,11 +274,11 @@ export default function AIMatchingPage() {
 
                       <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-2.5 text-xs">
                         <div>
-                          <span className="text-slate-500">CLIP Visual Cosine:</span>{' '}
+                          <span className="text-slate-500">Name &amp; Category:</span>{' '}
                           <strong className="text-slate-900">{visualPct}%</strong>
                         </div>
                         <div>
-                          <span className="text-slate-500">Metadata Relevance:</span>{' '}
+                          <span className="text-slate-500">Desc &amp; Location:</span>{' '}
                           <strong className="text-slate-900">{metaPct}%</strong>
                         </div>
                       </div>
