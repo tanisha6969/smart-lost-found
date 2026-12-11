@@ -3,6 +3,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/api", "destination": "/api/health" },
     { "source": "/api/health", "destination": "/api/health" },
     { "source": "/api/stats/:path*", "destination": "/api/health?__route=stats/:path*" },
     { "source": "/api/auth/:path*", "destination": "/api/auth?__route=auth/:path*" },
@@ -15,6 +16,6 @@
     { "source": "/api/notifications/:path*", "destination": "/api/claims?__route=notifications/:path*" },
     { "source": "/api/notifications", "destination": "/api/claims?__route=notifications" },
     { "source": "/api/admin/:path*", "destination": "/api/admin?__route=admin/:path*" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }
   ]
 }
