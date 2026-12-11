@@ -62,7 +62,7 @@ export default function ReportLostPage() {
           {isEdit ? 'Edit Lost Item Report' : 'Report a Lost Item'}
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          Provide accurate details and an image so our CLIP AI matcher can compare against found items.
+          Provide accurate details and an image so our matching engine can compare against found items.
         </p>
       </div>
 

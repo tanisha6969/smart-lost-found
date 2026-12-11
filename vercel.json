@@ -2,9 +2,18 @@
   "buildCommand": "cd frontend && npm install && npm run build",
   "outputDirectory": "frontend/dist",
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/api/health", "destination": "/api/health" },
+    { "source": "/api/stats/(.*)", "destination": "/api/health?__route=stats/$1" },
+    { "source": "/api/auth/(.*)", "destination": "/api/auth?__route=auth/$1" },
+    { "source": "/api/users/(.*)", "destination": "/api/auth?__route=users/$1" },
+    { "source": "/api/items/(.*)", "destination": "/api/items?__route=items/$1" },
+    { "source": "/api/matches/(.*)", "destination": "/api/matches?__route=matches/$1" },
+    { "source": "/api/matches", "destination": "/api/matches?__route=matches" },
+    { "source": "/api/claims/(.*)", "destination": "/api/claims?__route=claims/$1" },
+    { "source": "/api/claims", "destination": "/api/claims?__route=claims" },
+    { "source": "/api/notifications/(.*)", "destination": "/api/claims?__route=notifications/$1" },
+    { "source": "/api/notifications", "destination": "/api/claims?__route=notifications" },
+    { "source": "/api/admin/(.*)", "destination": "/api/admin?__route=admin/$1" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

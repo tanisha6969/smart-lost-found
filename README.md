@@ -1,172 +1,92 @@
 # Smart Lost and Found Management System
 
-A full-stack web application with real **AI-based image similarity matching** built using **React, Node.js, Express, MongoDB, Python FastAPI, OpenCV, and OpenAI CLIP (`ViT-B-32-quickgelu`)**.
+A full-stack campus Lost and Found platform built with **React (Vite + Tailwind CSS)**, **Vercel Serverless Functions**, and **Supabase (PostgreSQL + Storage)**.
 
 ---
 
-## Project Objective
+## Five Implemented Modules
 
-Traditional campus lost-and-found desks rely on manual logbooks or scattered chat groups. This platform centralizes lost and found reporting, automatically compares uploaded item photos using **CLIP visual embeddings + cosine similarity + metadata relevance**, and enforces an **admin-verified claim workflow** before any item is marked as returned.
+1. **User Management (`api/auth.js`)** — Registration, login, `bcryptjs` password hashing, JWT authentication, profile editing, and `user`/`admin` roles.
+2. **Lost Item Management (`api/items.js`)** — Report lost belongings with category, date, location, description, and image upload; edit/delete own reports.
+3. **Found Item Management (`api/items.js`)** — Report found items, browse all reports, and filter by keyword, category, location, date range, and status.
+4. **Item Matching (`api/matches.js`, `api/_lib/matcher.js`)** — Deterministic weighted matching engine combining **item name similarity (35%)**, **exact category match (25%)**, **description keyword overlap (25%)**, and **location similarity (15%)**, displaying match percentages and a `Match Found` status.
+5. **Admin & Claim Management (`api/claims.js`, `api/admin.js`)** — Ownership claim submission with proof, in-app notifications, admin approval/rejection/return workflow, user moderation, item moderation, and dashboard statistics.
 
-> **Important AI Disclaimer:** Visual similarity scores only suggest *potential* matches. They never prove ownership—all claims require verifiable proof and administrator approval.
-
----
-
-## Key Features
-
-- **User & Admin Authentication**: JWT-based stateless authentication, `bcryptjs` password hashing, role-based access control (`user` and `admin`), and profile management.
-- **Lost & Found Item Management**: Multipart image uploads via Multer (JPG, PNG, WEBP up to 5 MB), category/location/date search and filtering, and owner/admin edit and delete permissions.
-- **Real AI Image Matching (`ai-service/`)**:
-  - OpenCV (`cv2`) image validation, dimension checks, downscaling, and BGR-to-RGB conversion.
-  - Pre-trained CLIP (`ViT-B-32-quickgelu`, `openai`) 512-dimensional L2-normalized image embeddings.
-  - Cosine similarity combined with metadata relevance (`0.70 * imageSimilarity + 0.30 * metadataScore`).
-  - Configurable match threshold (`AI_MATCH_THRESHOLD`, default `0.55`) and explicit `503` handling if the AI service is offline.
-- **Claims, Notifications & Admin Dashboard**:
-  - Ownership claim submissions with proof text and contact details.
-  - Admin review queue (`approved`, `rejected`, `returned`) with remarks and automatic item status updates.
-  - In-app notifications for claims and AI matches.
-  - Admin analytics dashboard with live counts and category distribution charts.
+> **Honest Matching Disclosure:** This Vercel Serverless + Supabase application uses a deterministic rule-based text and metadata matching algorithm (`Weighted-Metadata-Text-v1`). It does **not** use a trained neural network or CLIP vision model. Image similarity matching and ownership verification are always confirmed by an administrator.
 
 ---
 
-## System Architecture
-
-```mermaid
-flowchart LR
-    Client["React SPA (Vite + Tailwind :5173)"] -->|REST JSON + FormData + JWT| Server["Node.js / Express API (:5000)"]
-    Server -->|Mongoose ODM| Mongo[("MongoDB")]
-    Server -->|Disk Storage /uploads| Uploads["Item Images"]
-    Server -->|HTTP JSON| AI["Python FastAPI AI Service (:8000)"]
-    AI --> CV["OpenCV Preprocessing"]
-    CV --> CLIP["CLIP ViT-B/32 Embeddings + Cosine Similarity"]
-```
-
-For full documentation, see:
-- [docs/architecture.md](docs/architecture.md)
-- [docs/database-schema.md](docs/database-schema.md)
-- [docs/api-documentation.md](docs/api-documentation.md)
-- [docs/postman_collection.json](docs/postman_collection.json)
-- [tests/test-cases.md](tests/test-cases.md)
-
----
-
-## Folder Structure
+## Architecture & Folder Structure
 
 ```text
 smart-lost-found/
-├── frontend/                 # React 18 + Vite + Tailwind CSS + Axios + React Router
-├── backend/                  # Node.js + Express + Mongoose + Multer + JWT + bcrypt
-├── ai-service/               # Python FastAPI + OpenCV + PyTorch + OpenCLIP
-├── tests/                    # Test plan + automated Node & Python test suites
-├── docs/                     # Architecture, DB schema, API docs, Postman collection
+├── api/                        # Vercel Serverless Functions (6 domain handlers)
+│   ├── _lib/                   # Shared Supabase, auth, mapper, matcher, HTTP helpers
+│   ├── admin.js                # /api/admin/*
+│   ├── auth.js                 # /api/auth/* & /api/users/*
+│   ├── claims.js               # /api/claims/* & /api/notifications/*
+│   ├── health.js               # /api/health & /api/stats/public
+│   ├── items.js                # /api/items/lost* & /api/items/found*
+│   └── matches.js              # /api/matches*
+├── frontend/                   # React 18 + Vite + Tailwind CSS v4 SPA (17 pages)
+├── supabase/
+│   ├── schema.sql              # PostgreSQL tables, constraints, indexes, Storage bucket
+│   └── seed.sql                # Optional demo users SQL
+├── tests/
+│   ├── test-cases.md           # 12 documented test cases & actual observed results
+│   └── automated/
+│       └── serverless-supabase.test.js
+├── docs/
+│   ├── architecture.md
+│   ├── database-schema.md
+│   └── api-documentation.md
+├── backend/                    # Legacy Express/MongoDB implementation (preserved for reference)
+├── ai-service/                 # Legacy Python FastAPI CLIP service (preserved for reference)
+├── .env.example
+├── package.json
+├── vercel.json
 ├── README.md
-├── AI_USAGE_LOG.md
-└── .gitignore
+└── AI_USAGE_LOG.md
 ```
 
 ---
 
-## Installation & Setup Guide
+## Setup & Vercel Deployment Guide
 
-### Prerequisites
+### 1. Create Supabase Project & Schema
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open the **SQL Editor** and execute [supabase/schema.sql](supabase/schema.sql) to create all 6 tables (`users`, `lost_items`, `found_items`, `match_results`, `claims`, `notifications`) and the `item-images` public storage bucket.
+3. *(Optional)* Execute [supabase/seed.sql](supabase/seed.sql) to insert demo accounts (`admin@campus.edu` / `Admin@123`, `aarav@campus.edu` / `Student@123`, `priya@campus.edu` / `Student@123`).
 
-- **Node.js** 18+ (tested on Node v24.18.0)
-- **Python** 3.9+
-- **MongoDB** (Local `mongod` / MongoDB Atlas, or set `USE_IN_MEMORY_DB=true` for zero-setup demo mode)
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` for local runs, and add the same keys in **Vercel Project Settings -> Environment Variables**:
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `SUPABASE_STORAGE_BUCKET` (`item-images`)
+- `JWT_SECRET` (strong random secret)
+- `JWT_EXPIRES_IN` (`7d`)
+- `MATCH_THRESHOLD` (`0.40`)
 
-### 1. Start the Python AI Service (`:8000`)
-
-```bash
-cd ai-service
-python -m venv venv
-# Windows PowerShell:
-.\venv\Scripts\Activate.ps1
-# Install CPU PyTorch and AI dependencies:
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-uvicorn app:app --host 127.0.0.1 --port 8000
-```
-
-> First startup downloads the pre-trained CLIP `ViT-B-32` weights (~340 MB) from HuggingFace Hub and caches them locally.
-
-### 2. Configure & Start the Backend (`:5000`)
+### 3. Build & Test Locally
 
 ```bash
-cd backend
+# Install serverless API dependencies at repo root
 npm install
-cp .env.example .env
-# Edit backend/.env with your MONGODB_URI (or set USE_IN_MEMORY_DB=true for demo) and JWT_SECRET
-npm run seed   # Optional: populate sample users, items, and notifications
-npm run dev
+
+# Run 12 automated API tests (uses injectable test store when Supabase env vars are unset)
+npm test
+
+# Build frontend for production (Vercel output: frontend/dist)
+npm run build
 ```
 
-Demo seed credentials (when `npm run seed` is executed):
-- **Admin:** `admin@campus.edu` / `Admin@123`
-- **Student 1:** `aarav@campus.edu` / `Student@123`
-- **Student 2:** `priya@campus.edu` / `Student@123`
-
-### 3. Start the React Frontend (`:5173`)
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173` in your browser.
-
----
-
-## Running Automated Tests
-
-1. **Frontend-Only `localStorage` & Matching Tests:**
-   ```bash
-   node --test tests/automated/frontend-localstore.test.mjs
-   ```
-2. **Python AI Service Unit Tests (OpenCV + CLIP + FastAPI):**
-   ```bash
-   cd ai-service
-   .\venv\Scripts\python.exe ..\tests\automated\test_ai_service.py
-   ```
-3. **Backend REST API Integration Tests (12 Test Cases):**
-   ```bash
-   cd backend
-   npm test
-   ```
-4. **Frontend Production Build Verification:**
-   ```bash
-   cd frontend
-   npm run build
-   ```
-
----
-
-## Deploying Frontend-Only Demo on Vercel
-
-The `frontend/` app is configured to run completely standalone in the browser using `localStorage` (no MongoDB Atlas or Render backend required):
-
+### 4. Deploy to Vercel
 1. Push this repository to GitHub.
-2. Import the repository in **Vercel** (either select the root `smart-lost-found/` with [vercel.json](vercel.json) or set **Root Directory** to `frontend` with [frontend/vercel.json](frontend/vercel.json)).
-3. Deploy — all React Router paths rewrite to `/index.html`, sample lost/found items are pre-seeded automatically, and newly submitted reports/claims/users persist in `localStorage`.
+2. Import the repository root (`smart-lost-found`) in **Vercel**.
+3. [vercel.json](vercel.json) automatically builds `frontend/`, outputs `frontend/dist`, deploys `api/*.js` as Serverless Functions, and rewrites SPA routes to `/index.html`.
+4. Add the environment variables from Step 2 and redeploy.
 
 ---
 
-## Screenshots
-
-Add screenshots of the running application here before final academic submission:
-- `docs/screenshots/landing-page.png` — Landing page & statistics
-- `docs/screenshots/ai-matching.png` — CLIP visual similarity results
-- `docs/screenshots/admin-dashboard.png` — Admin overview & claim management
-
----
-
-## Future Scope
-
-- Multi-angle image upload support per item report
-- Vector database indexing (FAISS / Qdrant / MongoDB Atlas Vector Search) for 10,000+ items
-- Email/SMS alerts via SMTP or Twilio for high-confidence matches
-- QR-code campus drop-box integration for physical verification counters
-
-## Conclusion
-
-The Smart Lost and Found Management System demonstrates how modern full-stack web engineering and pre-trained vision transformers (CLIP) can work together in a practical, accountable, and transparent asset-recovery workflow.
+## Remaining Steps Requiring Live Supabase Credentials
+- Live persistence verification against a real Supabase PostgreSQL database and `item-images` Storage bucket cannot run until `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are configured in `.env` / Vercel.

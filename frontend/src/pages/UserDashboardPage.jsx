@@ -132,9 +132,9 @@ export default function UserDashboardPage() {
           accent="blue"
         />
         <StatCard
-          title="Potential AI Matches"
+          title="Potential Matches"
           value={summary?.matchCount ?? 0}
-          subtitle="Verified CLIP similarity pairs"
+          subtitle="Weighted metadata & text pairs"
           icon={Sparkles}
           accent="indigo"
         />

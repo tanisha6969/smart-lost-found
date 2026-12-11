@@ -83,7 +83,7 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50/60 p-3.5 text-xs">
-          <p className="font-semibold text-blue-900">Quick Demo Accounts (Frontend Mode)</p>
+          <p className="font-semibold text-blue-900">Seeded Demo Credentials (Optional)</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"

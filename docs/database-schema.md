@@ -1,80 +1,77 @@
-# Database Schema Documentation (MongoDB + Mongoose)
+# Database Schema Documentation (Supabase PostgreSQL)
 
-All collections include automatic `createdAt` and `updatedAt` timestamps (`timestamps: true`).
+Schema SQL is located in [supabase/schema.sql](../supabase/schema.sql) and optional demo seed SQL in [supabase/seed.sql](../supabase/seed.sql).
 
-## 1. `users` (`User`)
+## 1. `public.users`
 
-| Field | Type | Constraints / Validation | Description |
+| Column | Type | Constraints | Description |
 |---|---|---|---|
-| `_id` | ObjectId | Primary key | Unique user identifier |
-| `fullName` | String | Required, trimmed, 2–100 chars | Full name of student/staff/admin |
-| `email` | String | Required, unique, lowercase, email regex | Login email address |
-| `passwordHash` | String | Required, `select: false` | bcrypt-hashed password (10 salt rounds) |
-| `role` | String | Enum: `user`, `admin` (default `user`) | Role-based access control |
-| `phone` | String | Optional | Contact phone number |
-| `department` | String | Optional | Academic department or office |
-| `isActive` | Boolean | Default `true` | Admin account suspension flag |
+| `id` | `uuid` | PK, `gen_random_uuid()` | Unique user ID |
+| `full_name` | `text` | Not null, 2–100 chars | Full name |
+| `email` | `text` | Not null, unique | Normalized lowercase email |
+| `password_hash` | `text` | Not null | `bcryptjs` password hash |
+| `role` | `text` | `'user'` \| `'admin'` | Role-based access control |
+| `phone` | `text` | Default `''` | Optional phone number |
+| `department` | `text` | Default `''` | Optional department |
+| `is_active` | `boolean` | Default `true` | Active/suspended flag |
+| `created_at`, `updated_at` | `timestamptz` | Default `now()` | Audit timestamps |
 
-## 2. `lostitems` (`LostItem`)
+## 2. `public.lost_items` & `public.found_items`
 
-| Field | Type | Constraints / Validation | Description |
+| Column | Type | Constraints | Description |
 |---|---|---|---|
-| `_id` | ObjectId | Primary key | Lost report ID |
-| `itemName` | String | Required, max 120 chars | Name of lost item |
-| `category` | String | Required, 9-item enum | Category (ID Card, Electronics, etc.) |
-| `description` | String | Required, max 2000 chars | Detailed visual/identifying description |
-| `lostDate` | Date | Required | Date item was lost |
-| `lostLocation` | String | Required, max 200 chars | Last seen location |
-| `imageUrl` | String | Required | Stored path `/uploads/<filename>` |
-| `embedding` | `[Number]` | Optional, `select: false` | Cached 512-D L2-normalized CLIP vector |
-| `status` | String | Enum: `open`, `matched`, `claimed`, `returned`, `flagged`, `closed` | Current workflow status |
-| `reportedBy` | ObjectId | Ref `User`, required | Reporting user |
+| `id` | `uuid` | PK | Item report ID |
+| `item_name` | `text` | Not null, max 120 chars | Item title |
+| `category` | `text` | Check constraint (9 categories) | Item category |
+| `description` | `text` | Not null, max 2000 chars | Visual & identifying details |
+| `lost_date` / `found_date` | `date` | Not null | Date item was lost or found |
+| `lost_location` / `found_location` | `text` | Not null, max 200 chars | Location text |
+| `image_url` | `text` | Not null | Supabase Storage public URL |
+| `status` | `text` | `'open'`, `'matched'`, `'claimed'`, `'returned'`, `'flagged'`, `'closed'` | Lifecycle status |
+| `reported_by` | `uuid` | FK -> `public.users(id)` | Reporting user |
 
-**Indexes:** Text index on `(itemName, description, lostLocation)`; compound indexes on `(category, status, lostDate)` and `(reportedBy, createdAt)`.
+## 3. `public.match_results`
 
-## 3. `founditems` (`FoundItem`)
-
-Same structure as `LostItem`, with `foundDate` and `foundLocation`.
-
-## 4. `claims` (`Claim`)
-
-| Field | Type | Constraints / Validation | Description |
+| Column | Type | Constraints | Description |
 |---|---|---|---|
-| `_id` | ObjectId | Primary key | Claim ID |
-| `itemType` | String | Enum: `lost`, `found`, required | Target report collection |
-| `lostItem` | ObjectId | Ref `LostItem` | Linked lost item (if `itemType === 'lost'`) |
-| `foundItem` | ObjectId | Ref `FoundItem` | Linked found item (if `itemType === 'found'`) |
-| `claimant` | ObjectId | Ref `User`, required | User requesting ownership |
-| `proofOfOwnership` | String | Required, 10–2000 chars | Verifiable ownership proof |
-| `contactInfo` | String | Optional | Optional phone/room contact |
-| `status` | String | Enum: `pending`, `approved`, `rejected`, `returned` | Claim review lifecycle |
-| `adminRemarks` | String | Optional | Reviewer explanation |
-| `reviewedBy` | ObjectId | Ref `User` | Admin who reviewed the claim |
-| `reviewedAt` | Date | Optional | Timestamp of admin decision |
+| `id` | `uuid` | PK | Match record ID |
+| `lost_item_id` | `uuid` | FK -> `public.lost_items(id)` | Lost item |
+| `found_item_id` | `uuid` | FK -> `public.found_items(id)` | Found item |
+| `name_score` | `numeric(5,4)` | `0..1` | Name similarity |
+| `category_score` | `numeric(5,4)` | `0..1` | Exact category match (`1` or `0`) |
+| `description_score` | `numeric(5,4)` | `0..1` | Description keyword Jaccard overlap |
+| `location_score` | `numeric(5,4)` | `0..1` | Location similarity |
+| `combined_score` | `numeric(5,4)` | `0..1` | Weighted total score |
+| `match_status` | `text` | Default `'Match Found'` | Match label |
+| `algorithm_version` | `text` | `'Weighted-Metadata-Text-v1'` | Matching logic version |
 
-## 5. `notifications` (`Notification`)
+Unique constraint: `(lost_item_id, found_item_id)`.
 
-| Field | Type | Constraints / Validation | Description |
+## 4. `public.claims`
+
+| Column | Type | Constraints | Description |
 |---|---|---|---|
-| `_id` | ObjectId | Primary key | Notification ID |
-| `user` | ObjectId | Ref `User`, required, indexed | Recipient user |
-| `title` | String | Required | Short notification heading |
-| `message` | String | Required | Notification body |
-| `type` | String | Enum: `claim`, `match`, `system` | Event category |
-| `relatedId` | ObjectId | Optional | Related item or claim ID |
-| `isRead` | Boolean | Default `false` | Read status |
+| `id` | `uuid` | PK | Claim ID |
+| `item_type` | `text` | `'lost'` \| `'found'` | Target collection |
+| `lost_item_id` / `found_item_id` | `uuid` | Nullable FKs | Linked item |
+| `claimant_id` | `uuid` | FK -> `public.users(id)` | User claiming ownership |
+| `proof_of_ownership` | `text` | 10–2000 chars | Verifiable ownership details |
+| `contact_info` | `text` | Default `''` | Optional contact info |
+| `status` | `text` | `'pending'`, `'approved'`, `'rejected'`, `'returned'` | Claim status |
+| `admin_remarks` | `text` | Default `''` | Admin review notes |
+| `reviewed_by` | `uuid` | FK -> `public.users(id)` | Reviewing admin |
 
-## 6. `matchresults` (`MatchResult`)
+## 5. `public.notifications`
 
-| Field | Type | Constraints / Validation | Description |
+| Column | Type | Constraints | Description |
 |---|---|---|---|
-| `_id` | ObjectId | Primary key | Match pair record |
-| `lostItem` | ObjectId | Ref `LostItem`, required | Lost item |
-| `foundItem` | ObjectId | Ref `FoundItem`, required | Found item |
-| `imageSimilarity` | Number | `0..1` | CLIP cosine similarity |
-| `metadataScore` | Number | `0..1` | Category/location/description relevance |
-| `combinedScore` | Number | `0..1` | `0.70 * imageSimilarity + 0.30 * metadataScore` |
-| `modelName` | String | Default `CLIP-ViT-B-32` | Model identifier |
-| `triggeredBy` | ObjectId | Ref `User` | User who initiated comparison |
+| `id` | `uuid` | PK | Notification ID |
+| `user_id` | `uuid` | FK -> `public.users(id)` | Recipient |
+| `title` | `text` | Not null | Heading |
+| `message` | `text` | Not null | Details |
+| `type` | `text` | `'claim'`, `'match'`, `'system'` | Event type |
+| `is_read` | `boolean` | Default `false` | Read flag |
 
-**Unique Index:** `(lostItem, foundItem)`.
+## 6. Storage Bucket
+
+- `item-images` (public bucket created in `supabase/schema.sql`).

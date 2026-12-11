@@ -15,6 +15,7 @@ __pycache__/
 # Build outputs
 frontend/dist/
 frontend/build/
+.vercel/
 
 # Environment & secrets
 .env

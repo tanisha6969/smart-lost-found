@@ -121,15 +121,15 @@ export default function AdminDashboardPage() {
           <div>
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-indigo-600" />
-              <h3 className="text-base font-bold text-slate-900">AI Matching &amp; Operations</h3>
+              <h3 className="text-base font-bold text-slate-900">Smart Matching &amp; Operations</h3>
             </div>
             <p className="mt-1 text-xs text-slate-500">
-              Real-time summary of CLIP match records and moderation queues
+              Real-time summary of match records and moderation queues
             </p>
 
             <div className="mt-5 grid grid-cols-2 gap-4">
               <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
-                <p className="text-xs font-medium text-indigo-700">Recorded AI Matches</p>
+                <p className="text-xs font-medium text-indigo-700">Recorded Matches</p>
                 <p className="mt-1 text-2xl font-bold text-slate-900">
                   {totals.aiMatches ?? 0}
                 </p>

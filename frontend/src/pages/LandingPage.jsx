@@ -40,8 +40,8 @@ export default function LandingPage() {
       icon: Upload,
     },
     {
-      title: '2. AI CLIP Image Matching',
-      desc: 'Our Python FastAPI service extracts CLIP visual embeddings and computes cosine similarity with metadata scoring.',
+      title: '2. Smart Item Matching',
+      desc: 'Our serverless matching engine scores item name, category, description keywords, and location proximity.',
       icon: Cpu,
     },
     {
@@ -58,8 +58,8 @@ export default function LandingPage() {
 
   const features = [
     {
-      title: 'Real CLIP Image Embeddings',
-      desc: 'Uses OpenCV preprocessing and a pre-trained CLIP ViT-B/32 vision model — no random or hardcoded similarity numbers.',
+      title: 'Weighted Multi-Attribute Matching',
+      desc: 'Calculates deterministic match percentages from item name, category, description overlap, and location — never random scores.',
       icon: Sparkles,
     },
     {
@@ -87,14 +87,14 @@ export default function LandingPage() {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-semibold text-blue-700">
               <Sparkles className="h-3.5 w-3.5" />
-              CLIP ViT-B/32 Visual Matching + Full Claim Verification
+              Weighted Item Matching + Full Claim Verification
             </span>
             <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
               Smart Lost &amp; Found Management System
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-slate-600">
               A centralized campus and organizational recovery platform that pairs structured item
-              reporting with real AI-powered image similarity matching so lost belongings reunite
+              reporting with weighted metadata &amp; text similarity matching so lost belongings reunite
               with their rightful owners faster and more securely.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -121,7 +121,7 @@ export default function LandingPage() {
               </p>
               <h2 className="mt-1 text-2xl font-bold">End-to-End Recovery Pipeline</h2>
               <p className="mt-2 text-sm text-blue-100">
-                From image upload and OpenCV preprocessing to cosine similarity ranking and admin claim verification.
+                From image upload in Supabase Storage to weighted item matching and admin claim verification.
               </p>
 
               <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -190,7 +190,7 @@ export default function LandingPage() {
           <div className="text-center">
             <h2 className="text-3xl font-bold text-slate-900">Platform Capabilities</h2>
             <p className="mt-2 text-slate-600">
-              Built with React, Node.js, Express, MongoDB, OpenCV, and CLIP.
+              Built with React, Vercel Serverless Functions, and Supabase PostgreSQL.
             </p>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-2">

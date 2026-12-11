@@ -18,7 +18,7 @@ export default function PublicLayout() {
                 Smart Lost &amp; Found
               </span>
               <span className="block text-[11px] font-medium text-blue-600">
-                AI-Powered Recovery Platform
+                Smart Campus Recovery Platform
               </span>
             </div>
           </Link>
@@ -63,7 +63,7 @@ export default function PublicLayout() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="font-medium text-slate-700">Smart Lost and Found Management System</p>
           <p className="mt-1 text-xs text-slate-500">
-            AI image matching uses CLIP embeddings &amp; cosine similarity to suggest potential matches — ownership is always verified by an administrator.
+            Smart matching scores potential matches using item name, category, description, and location — ownership is always verified by an administrator.
           </p>
         </div>
       </footer>

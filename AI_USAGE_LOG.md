@@ -1,24 +1,27 @@
-# AI Usage Log
+# AI & Algorithm Usage Log
 
-This document records both the **embedded AI model** inside the application and **AI-assisted development** used during this project.
+This document provides an honest record of both the matching logic implemented inside the application and how AI coding assistance was used during development.
 
-## 1. Embedded Application AI (`ai-service/`)
+---
 
-| Component | Details |
-|---|---|
-| **Model** | OpenAI CLIP (`ViT-B-32-quickgelu`, `openai` pretrained weights via `open-clip-torch`) |
-| **Image Preprocessing** | OpenCV (`cv2.imdecode`, resolution validation >= 16x16, `cv2.INTER_AREA` downscaling, BGR to RGB) |
-| **Feature Extraction** | 512-dimensional L2-normalized image embeddings |
-| **Similarity Metric** | Exact cosine similarity between unit vectors (`dot(a, b) / (||a|| * ||b||)`) |
-| **Combined Ranking Formula** | `0.70 * imageSimilarity + 0.30 * metadataScore` (`0.50` category + `0.25` location + `0.25` text Jaccard overlap) |
-| **Failure / Fallback Policy** | Never fabricates random scores; returns HTTP `503` if the FastAPI AI service is offline |
+## 1. Item Matching Algorithm Inside the Application
 
-## 2. AI-Assisted Software Development Log
+- **Active Algorithm (`api/_lib/matcher.js`):** `Weighted-Metadata-Text-v1`
+- **Is a trained AI/ML model used on Vercel?** **No.** The Vercel Serverless deployment uses a deterministic, rule-based text and metadata similarity formula:
+  - **Item Name Similarity (35%):** Token Jaccard overlap + character bigram Dice similarity + substring boost.
+  - **Category Match (25%):** Exact match (`1.0` if identical category, `0.0` otherwise).
+  - **Description Overlap (25%):** Stopword-filtered token Jaccard overlap.
+  - **Location Similarity (15%):** Token + bigram similarity on lost/found locations.
+- **Thresholds & Claims:** Pairs scoring `>= 0.40` (configurable via `MATCH_THRESHOLD`) are marked `Match Found`. The system never claims a match proves ownership; administrator verification is required.
+- **Legacy Reference (`ai-service/`):** An earlier local-only Python FastAPI + OpenAI CLIP (`ViT-B-32-quickgelu`) prototype exists in `ai-service/` for reference and is not deployed on Vercel.
 
-| Phase | Activity | Human Verification Performed |
+---
+
+## 2. AI-Assisted Development Log
+
+| Area | Assistance Provided | Verification & Limitations |
 |---|---|---|
-| Phase 1 | Architecture & folder layout design | Verified directory structure and security boundaries |
-| Phase 2 | React + Tailwind UI scaffolding (17 pages) | Verified Vite production build (`vite build`) |
-| Phase 3–5 | Express REST API, Mongoose models, Multer upload validation | Verified with `npm run seed` and 12 automated Supertest cases |
-| Phase 6–7 | Python FastAPI CLIP & OpenCV service + backend wiring | Verified with Python `unittest` (`test_ai_service.py`) and live `uvicorn` integration test (`REQUIRE_LIVE_AI=1`) |
-| Phase 8–10 | Claims, notifications, admin console, documentation | Verified role checks (401/403), claim lifecycle, and Git commit history |
+| Supabase Schema & Env Setup | Drafted PostgreSQL DDL (`supabase/schema.sql`), optional seed SQL (`supabase/seed.sql`), and `.env.example` | Reviewed SQL syntax and constraints; **not yet executed against a live Supabase project** (credentials pending) |
+| Vercel Serverless APIs (`api/`) | Implemented 6 grouped serverless handlers (`health`, `auth`, `items`, `matches`, `claims`, `admin`) + `_lib/` helpers | Verified 12/12 automated test cases (`npm test`) using an injectable test store (`setTestStore`) |
+| Frontend Integration (`frontend/`) | Updated `api.js` to Axios calling `/api/*` with client-side image compression and updated UI copy to remove inaccurate CLIP claims | Verified production build (`vite build` succeeded with 0 errors) |
+| Documentation | Updated `README.md`, `docs/architecture.md`, `docs/database-schema.md`, `docs/api-documentation.md`, and `tests/test-cases.md` | Cross-checked against actual files, endpoints, and observed test output |

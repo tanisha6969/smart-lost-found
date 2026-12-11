@@ -86,7 +86,7 @@ export default function AIMatchingPage() {
       setError(
         extractErrorMessage(
           err,
-          'AI matching service is currently unavailable. Please verify the Python FastAPI service is running.'
+          'Unable to run item matching. Please ensure the serverless API and Supabase are configured.'
         )
       );
     } finally {
@@ -94,7 +94,7 @@ export default function AIMatchingPage() {
     }
   };
 
-  if (loadingList) return <LoadingSpinner label="Loading AI matching workspace..." />;
+  if (loadingList) return <LoadingSpinner label="Loading matching workspace..." />;
 
   return (
     <div className="space-y-6">

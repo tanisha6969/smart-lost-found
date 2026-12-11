@@ -1,0 +1,15 @@
+{
+  "name": "smart-lost-found-serverless",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root Vercel Serverless Functions and test runner for Smart Lost and Found Management System",
+  "scripts": {
+    "build": "cd frontend && npm install && npm run build",
+    "test": "node --test tests/automated/serverless-supabase.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
