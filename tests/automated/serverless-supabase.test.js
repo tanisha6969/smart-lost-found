@@ -337,8 +337,8 @@ function createServerRouter() {
   return http.createServer(async (req, res) => {
     const urlPath = new URL(req.url, 'http://localhost').pathname;
     if (urlPath === '/api/health' || urlPath.startsWith('/api/stats/')) return healthHandler(req, res);
-    if (urlPath.startsWith('/api/auth/') || urlPath.startsWith('/api/users/')) return authHandler(req, res);
-    if (urlPath.startsWith('/api/items/')) return itemsHandler(req, res);
+    if (urlPath === '/api/auth' || urlPath.startsWith('/api/auth/') || urlPath.startsWith('/api/users/')) return authHandler(req, res);
+    if (urlPath === '/api/items' || urlPath.startsWith('/api/items/')) return itemsHandler(req, res);
     if (urlPath === '/api/matches' || urlPath.startsWith('/api/matches/')) return matchesHandler(req, res);
     if (urlPath === '/api/claims' || urlPath.startsWith('/api/claims/') || urlPath === '/api/notifications' || urlPath.startsWith('/api/notifications/')) {
       return claimsHandler(req, res);
@@ -455,6 +455,17 @@ describe('Vercel Serverless + Injectable Supabase Store API Tests', () => {
     assert.equal(adminLogin.status, 200);
     assert.equal(adminLogin.body.data.user.role, 'admin');
     adminToken = adminLogin.body.data.token;
+
+    // Verify Vercel rewritten URL pattern (/api/auth?__route=auth/login) works for POST login
+    const rewrittenLogin = await apiRequest(baseUrl, 'POST', '/api/auth?__route=auth/login', {
+      body: { email: 'admin@campus.edu', password: 'Admin@123' },
+    });
+    assert.equal(rewrittenLogin.status, 200);
+    assert.ok(rewrittenLogin.body.data.token);
+
+    // Verify GET on /api/auth/login returns clear 405 Method Not Allowed from auth handler
+    const wrongMethodLogin = await apiRequest(baseUrl, 'GET', '/api/auth/login');
+    assert.equal(wrongMethodLogin.status, 405);
 
     const meRes = await apiRequest(baseUrl, 'GET', '/api/auth/me', { token: userToken });
     assert.equal(meRes.status, 200);

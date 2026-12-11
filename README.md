@@ -83,8 +83,9 @@ npm run build
 ### 4. Deploy to Vercel
 1. Push this repository to GitHub.
 2. Import the repository root (`smart-lost-found`) in **Vercel**.
+   - **Important:** Keep **Root Directory** blank / `.` (repository root) in **Vercel Project Settings -> General**, **not** `frontend`. Otherwise Vercel will only serve static files and `POST /api/auth/login` will return `405 Method Not Allowed`.
 3. [vercel.json](vercel.json) automatically builds `frontend/`, outputs `frontend/dist`, deploys `api/*.js` as Serverless Functions, and rewrites SPA routes to `/index.html`.
-4. Add the environment variables from Step 2 and redeploy.
+4. Add the environment variables from Step 2 (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`, `JWT_SECRET`) and redeploy.
 
 ---
 

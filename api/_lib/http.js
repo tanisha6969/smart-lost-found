@@ -23,6 +23,10 @@ function handlePreflight(req, res) {
 }
 
 async function parseJsonBody(req) {
+  if (Buffer.isBuffer(req.body)) {
+    const str = req.body.toString('utf8').trim();
+    return str ? JSON.parse(str) : {};
+  }
   if (req.body && typeof req.body === 'object') {
     return req.body;
   }
@@ -57,9 +61,12 @@ function getParsedUrl(req) {
 
 function getNormalizedRoute(req) {
   const parsed = getParsedUrl(req);
-  const rewritten = parsed.searchParams.get('__route');
+  const queryRoute = req.query?.__route;
+  const rewritten = Array.isArray(queryRoute)
+    ? queryRoute.join('/')
+    : queryRoute || parsed.searchParams.get('__route');
   if (rewritten) {
-    return `/${rewritten.replace(/^\/+/, '').replace(/\/+$/, '')}`;
+    return `/${String(rewritten).replace(/^\/+/, '').replace(/\/+$/, '')}`;
   }
   const path = parsed.pathname.replace(/^\/api(?=\/|$)/, '').replace(/\/+$/, '');
   return path || '/';

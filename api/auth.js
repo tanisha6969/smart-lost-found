@@ -15,10 +15,18 @@ module.exports = async function handler(req, res) {
   if (handlePreflight(req, res)) return;
 
   try {
+    const method = String(req.method || 'GET').toUpperCase();
     const route = getNormalizedRoute(req);
     const store = getStore();
 
-    if (req.method === 'POST' && route === '/auth/register') {
+    if (route === '/auth/register') {
+      if (method !== 'POST') {
+        res.setHeader('Allow', 'POST, OPTIONS');
+        return sendJson(res, 405, {
+          success: false,
+          message: `Method ${method} not allowed on /api/auth/register. Use POST.`,
+        });
+      }
       const body = await parseJsonBody(req);
       const fullName = String(body.fullName || '').trim();
       const email = String(body.email || '').toLowerCase().trim();
@@ -65,7 +73,14 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (req.method === 'POST' && route === '/auth/login') {
+    if (route === '/auth/login') {
+      if (method !== 'POST') {
+        res.setHeader('Allow', 'POST, OPTIONS');
+        return sendJson(res, 405, {
+          success: false,
+          message: `Method ${method} not allowed on /api/auth/login. Use POST.`,
+        });
+      }
       const body = await parseJsonBody(req);
       const email = String(body.email || '').toLowerCase().trim();
       const password = String(body.password || '');
@@ -101,7 +116,7 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (req.method === 'GET' && (route === '/auth/me' || route === '/users/profile')) {
+    if (method === 'GET' && (route === '/auth/me' || route === '/users/profile')) {
       const user = await authenticateRequest(req, store);
       return sendJson(res, 200, {
         success: true,
@@ -109,7 +124,7 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (req.method === 'PUT' && route === '/users/profile') {
+    if (method === 'PUT' && route === '/users/profile') {
       const user = await authenticateRequest(req, store);
       const body = await parseJsonBody(req);
       const updates = {};

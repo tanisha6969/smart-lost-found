@@ -1,19 +1,20 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "cd frontend && npm install && npm run build",
   "outputDirectory": "frontend/dist",
   "rewrites": [
     { "source": "/api/health", "destination": "/api/health" },
-    { "source": "/api/stats/(.*)", "destination": "/api/health?__route=stats/$1" },
-    { "source": "/api/auth/(.*)", "destination": "/api/auth?__route=auth/$1" },
-    { "source": "/api/users/(.*)", "destination": "/api/auth?__route=users/$1" },
-    { "source": "/api/items/(.*)", "destination": "/api/items?__route=items/$1" },
-    { "source": "/api/matches/(.*)", "destination": "/api/matches?__route=matches/$1" },
+    { "source": "/api/stats/:path*", "destination": "/api/health?__route=stats/:path*" },
+    { "source": "/api/auth/:path*", "destination": "/api/auth?__route=auth/:path*" },
+    { "source": "/api/users/:path*", "destination": "/api/auth?__route=users/:path*" },
+    { "source": "/api/items/:path*", "destination": "/api/items?__route=items/:path*" },
+    { "source": "/api/matches/:path*", "destination": "/api/matches?__route=matches/:path*" },
     { "source": "/api/matches", "destination": "/api/matches?__route=matches" },
-    { "source": "/api/claims/(.*)", "destination": "/api/claims?__route=claims/$1" },
+    { "source": "/api/claims/:path*", "destination": "/api/claims?__route=claims/:path*" },
     { "source": "/api/claims", "destination": "/api/claims?__route=claims" },
-    { "source": "/api/notifications/(.*)", "destination": "/api/claims?__route=notifications/$1" },
+    { "source": "/api/notifications/:path*", "destination": "/api/claims?__route=notifications/:path*" },
     { "source": "/api/notifications", "destination": "/api/claims?__route=notifications" },
-    { "source": "/api/admin/(.*)", "destination": "/api/admin?__route=admin/$1" },
+    { "source": "/api/admin/:path*", "destination": "/api/admin?__route=admin/:path*" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
